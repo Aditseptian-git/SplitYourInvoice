@@ -1,0 +1,218 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tokens are shared with the LetMotion project so the two read as one family.
+   Kept name-for-name and value-for-value, minus LetMotion's checkerboard pair,
+   which backs a transparent-image preview that has no counterpart here.
+
+   The app pins `.dark` on <html> and ships dark only, but the light values are
+   kept in place and in sync: adding a toggle later is then a matter of removing
+   that class, not rebuilding the palette.
+
+   The accent is achromatic, so it has to invert rather than shift lightness:
+   white on dark, near-black on light. A single value cannot serve both — white
+   would vanish against the light theme's white panels. */
+:root,
+.light {
+  --bg: oklch(98.4% 0.002 265);
+  --bg-inset: oklch(95.6% 0.004 265);
+  --surface: oklch(100% 0 0);
+  --surface-2: oklch(97% 0.003 265);
+  --surface-3: oklch(93.8% 0.005 265);
+  --border: oklch(90.5% 0.006 265);
+  --border-strong: oklch(83% 0.008 265);
+  --text: oklch(21% 0.015 265);
+  --text-muted: oklch(46% 0.014 265);
+  --text-subtle: oklch(58% 0.012 265);
+  --accent: oklch(21% 0 0);
+  --accent-hover: oklch(34% 0 0);
+  --accent-fg: oklch(100% 0 0);
+  --accent-soft: oklch(92.5% 0 0);
+  --accent-ring: oklch(21% 0 0 / 0.28);
+  --danger: oklch(55% 0.21 25);
+  --success: oklch(58% 0.15 155);
+  --warning: oklch(60% 0.15 75);
+  --shadow-panel: 0 1px 2px oklch(21% 0.015 265 / 0.06), 0 8px 24px -12px oklch(21% 0.015 265 / 0.14);
+
+  /* Identity colours for the people sharing a bill. The accent is achromatic by
+     design, so these are the one place chroma carries meaning: a chip's hue is
+     how you tell Andi's items from Budi's at a glance. Eight hues at even 45deg
+     spacing, held at one lightness so no one reads as louder than the rest. */
+  --person-1: oklch(52% 0.16 160);
+  --person-2: oklch(52% 0.16 250);
+  --person-3: oklch(52% 0.16 70);
+  --person-4: oklch(52% 0.16 295);
+  --person-5: oklch(52% 0.16 25);
+  --person-6: oklch(52% 0.16 205);
+  --person-7: oklch(52% 0.16 115);
+  --person-8: oklch(52% 0.16 340);
+}
+
+.dark {
+  --bg: oklch(16.5% 0.008 265);
+  --bg-inset: oklch(13% 0.008 265);
+  --surface: oklch(20.5% 0.009 265);
+  --surface-2: oklch(24.5% 0.01 265);
+  --surface-3: oklch(29% 0.012 265);
+  --border: oklch(28.5% 0.011 265);
+  --border-strong: oklch(38% 0.014 265);
+  --text: oklch(96.5% 0.003 265);
+  --text-muted: oklch(74% 0.012 265);
+  --text-subtle: oklch(62% 0.013 265);
+  --accent: oklch(100% 0 0);
+  --accent-hover: oklch(90% 0 0);
+  --accent-fg: oklch(15% 0 0);
+  --accent-soft: oklch(34% 0 0);
+  --accent-ring: oklch(100% 0 0 / 0.3);
+  --danger: oklch(65% 0.19 25);
+  --success: oklch(70% 0.14 155);
+  --warning: oklch(76% 0.14 75);
+  --shadow-panel: 0 1px 2px oklch(0% 0 0 / 0.3), 0 12px 32px -12px oklch(0% 0 0 / 0.5);
+
+  --person-1: oklch(74% 0.15 160);
+  --person-2: oklch(74% 0.15 250);
+  --person-3: oklch(74% 0.15 70);
+  --person-4: oklch(74% 0.15 295);
+  --person-5: oklch(74% 0.15 25);
+  --person-6: oklch(74% 0.15 205);
+  --person-7: oklch(74% 0.15 115);
+  --person-8: oklch(74% 0.15 340);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-inset: var(--bg-inset);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-subtle: var(--text-subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+
+  --font-sans:
+    'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --radius-panel: 0.875rem;
+
+  --shadow-panel: var(--shadow-panel);
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    color-scheme: light;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overscroll-behavior-y: none;
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--text);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  summary {
+    cursor: pointer;
+  }
+
+  /* iOS zooms the viewport when a focused input renders below 16px. */
+  input,
+  select,
+  textarea,
+  button {
+    font-size: 16px;
+    font-family: inherit;
+  }
+
+  input[type='number'] {
+    -moz-appearance: textfield;
+  }
+
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* Money columns must not jitter as digits change. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum';
+  }
+}
+
+@layer components {
+  /* One class per state, with the identity colour passed in as `--person`, so a
+     person's hue lives in a single token rather than eight class permutations. */
+  .person-soft {
+    border-color: color-mix(in oklch, var(--person) 35%, transparent);
+    background-color: color-mix(in oklch, var(--person) 14%, transparent);
+    color: var(--person);
+  }
+
+  .person-solid {
+    border-color: var(--person);
+    background-color: var(--person);
+    color: var(--accent-fg);
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+@utility pt-safe {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
