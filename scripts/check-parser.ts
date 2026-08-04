@@ -40,8 +40,8 @@ function check(label: string, condition: boolean, detail = '') {
 }
 
 for (const [name, expected] of [
-  ['idr', { currency: 'IDR', items: 5, subtotal: 220000, total: 228000, tax: 19800, service: 9900, discount: 22000 }],
-  ['usd', { currency: 'USD', items: 4, subtotal: 6575, total: 7808, tax: 575, service: 658, discount: 0 }],
+  ['idr', { merchant: 'Warung Nusantara', currency: 'IDR', items: 5, subtotal: 220000, total: 228000, tax: 19800, service: 9900, discount: 22000 }],
+  ['usd', { merchant: 'The Corner Diner', currency: 'USD', items: 4, subtotal: 6575, total: 7808, tax: 575, service: 658, discount: 0 }],
 ] as const) {
   console.log(`\n=== ${name.toUpperCase()} receipt (native tesseract 5.5.3 output) ===`)
   const parsed = parseReceipt(linesFromTsv(`scripts/fixtures/${name}.tsv`))
@@ -52,6 +52,7 @@ for (const [name, expected] of [
   }
   console.log('  adjustments', parsed.adjustments, 'subtotal', parsed.subtotal, 'total', parsed.total)
 
+  check(`${name}: merchant`, parsed.merchant === expected.merchant, `got "${parsed.merchant}"`)
   check(`${name}: currency`, parsed.currency === expected.currency, `got ${parsed.currency}`)
   check(`${name}: item count`, parsed.items.length === expected.items, `got ${parsed.items.length}`)
   check(`${name}: subtotal`, parsed.subtotal === expected.subtotal, `got ${parsed.subtotal}`)

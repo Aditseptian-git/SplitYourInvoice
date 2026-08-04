@@ -3,6 +3,7 @@ import { parseMoneyInput, type CurrencyCode } from './money'
 import { newId, type Adjustments, type ReceiptItem } from '../types'
 
 export interface ParsedReceipt {
+  merchant: string
   currency: CurrencyCode
   items: ReceiptItem[]
   adjustments: Adjustments
@@ -189,6 +190,42 @@ function letterCount(text: string): number {
   return (text.match(/[A-Za-z]/g) ?? []).length
 }
 
+/** Chains and franchises put a branch or outlet code under the name. */
+const BRANCH_LINE = /\b(?:cabang|branch|outlet|store|no\.?\s*\d)\b/i
+
+/**
+ * The trading name is almost always the first substantial line, printed above
+ * the address. Take the earliest line that reads like a name rather than a
+ * price, a date, or a street.
+ */
+function findMerchant(lines: OcrLine[]): string {
+  // Only the header block is a candidate; by the time items start, any text is
+  // something the shop sold rather than what the shop is called.
+  for (const line of lines.slice(0, 6)) {
+    const text = line.text.trim()
+    if (letterCount(text) < 3) continue
+    if (looksLikeNoise(text) && !BRANCH_LINE.test(text)) continue
+    if (DATE_LIKE.test(text)) {
+      DATE_LIKE.lastIndex = 0
+      continue
+    }
+    // A line carrying a price is already part of the body.
+    if (/\d{2,}[.,]\d{2,}/.test(text)) continue
+
+    const cleaned = text.replace(/[^\p{L}\p{N}&'.\- ]/gu, ' ').replace(/\s{2,}/g, ' ').trim()
+    if (letterCount(cleaned) < 3) continue
+
+    // Receipt headers are usually set in capitals; title case reads better in a
+    // list, but leave mixed-case names like "McDonald's" the way they printed.
+    return cleaned === cleaned.toUpperCase()
+      ? cleaned
+          .toLowerCase()
+          .replace(/(^|[\s&'-])(\p{L})/gu, (_, prefix: string, letter: string) => prefix + letter.toUpperCase())
+      : cleaned
+  }
+  return ''
+}
+
 export function parseReceipt(lines: OcrLine[], forcedCurrency?: CurrencyCode): ParsedReceipt {
   const joined = lines.map((line) => line.text).join('\n')
   const currency = forcedCurrency ?? detectCurrency(joined)
@@ -282,5 +319,5 @@ export function parseReceipt(lines: OcrLine[], forcedCurrency?: CurrencyCode): P
   if (total !== null && itemSum > 0 && total < itemSum / 2) total = null
   if (subtotal !== null && itemSum > 0 && subtotal < itemSum / 2) subtotal = null
 
-  return { currency, items, adjustments, subtotal, total }
+  return { merchant: findMerchant(lines), currency, items, adjustments, subtotal, total }
 }

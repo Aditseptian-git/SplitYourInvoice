@@ -1,6 +1,7 @@
 import type { CurrencyCode } from './lib/money'
 
-export type Step = 'scan' | 'items' | 'assign' | 'summary'
+export type Tab = 'home' | 'scan'
+export type View = 'home' | 'scan' | 'split'
 
 export interface ReceiptItem {
   id: string
@@ -17,13 +18,13 @@ export interface ReceiptItem {
 export interface Person {
   id: string
   name: string
-  /** Index into the palette in lib/people.ts. */
+  /** Index into the `--person-N` tokens declared in index.css. */
   colorIndex: number
 }
 
 /**
  * Bill-level amounts that are not tied to any single item. Each is stored in
- * minor units and spread across people in proportion to their item subtotal.
+ * minor units and spread across people in proportion to what they owe.
  */
 export interface Adjustments {
   tax: number
@@ -36,17 +37,30 @@ export interface Adjustments {
   tipPercent: number
 }
 
+/**
+ * Equal splits the whole bill by head count and ignores assignments; items
+ * divides each line among the people attached to it.
+ */
+export type SplitMode = 'equal' | 'items'
+
 export interface Bill {
+  id: string
+  /** Read off the top of the receipt, editable afterwards. */
+  merchant: string
   currency: CurrencyCode
   items: ReceiptItem[]
   people: Person[]
   adjustments: Adjustments
+  splitMode: SplitMode
+  /** Settled bills move out of Active and into Recent activity. */
+  settled: boolean
   /** Subtotal read off the receipt, used only to warn about parse mismatches. */
   parsedSubtotal: number | null
   /** Total read off the receipt, same purpose. */
   parsedTotal: number | null
   /** Raw OCR text, kept so the user can eyeball what the engine actually saw. */
   rawText: string
+  createdAt: number
   updatedAt: number
 }
 
@@ -54,19 +68,25 @@ export function emptyAdjustments(): Adjustments {
   return { tax: 0, service: 0, discount: 0, rounding: 0, tipPercent: 0 }
 }
 
+export function newId(): string {
+  return Math.random().toString(36).slice(2, 10)
+}
+
 export function emptyBill(): Bill {
+  const now = Date.now()
   return {
+    id: newId(),
+    merchant: '',
     currency: 'IDR',
     items: [],
     people: [],
     adjustments: emptyAdjustments(),
+    splitMode: 'items',
+    settled: false,
     parsedSubtotal: null,
     parsedTotal: null,
     rawText: '',
-    updatedAt: Date.now(),
+    createdAt: now,
+    updatedAt: now,
   }
-}
-
-export function newId(): string {
-  return Math.random().toString(36).slice(2, 10)
 }

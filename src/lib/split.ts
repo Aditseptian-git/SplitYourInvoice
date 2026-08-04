@@ -100,8 +100,13 @@ export function computeSplit(bill: Bill): SplitResult {
   const itemsSubtotals = new Array<number>(people.length).fill(0)
   const unassigned: ReceiptItem[] = []
 
+  // Equal mode ignores who ordered what: every item belongs to everybody, which
+  // then falls through the same per-item division and leaves no remainder
+  // stranded on one person.
+  const shareWithAll = bill.splitMode === 'equal' && people.length > 0
+
   for (const item of items) {
-    const assignees = item.assignedTo.filter((id) => index.has(id))
+    const assignees = shareWithAll ? peopleIds : item.assignedTo.filter((id) => index.has(id))
     if (assignees.length === 0) {
       unassigned.push(item)
       continue

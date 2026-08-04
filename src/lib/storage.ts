@@ -1,34 +1,64 @@
-import { emptyAdjustments, emptyBill, type Bill } from '../types'
+import { emptyAdjustments, emptyBill, newId, type Bill, type SplitMode } from '../types'
 import { CURRENCIES, type CurrencyCode } from './money'
 
-const KEY = 'scan-split:bill:v1'
+const KEY = 'scan-split:bills:v2'
+/** Single-bill store used before Home and history existed. */
+const LEGACY_KEY = 'scan-split:bill:v1'
+
+/** Old bills are worth keeping, but not without bound. */
+const MAX_BILLS = 50
 
 /**
  * Bills survive a refresh or an accidental back-swipe. Anything malformed is
- * discarded rather than crashing the app on load.
+ * discarded on read rather than crashing the app on load.
  */
-export function loadBill(): Bill | null {
+export function loadBills(): Bill[] {
+  const stored = read(KEY)
+  if (stored.length > 0) return stored
+
+  // A bill saved by the previous version still deserves to show up once.
+  const legacy = read(LEGACY_KEY)
+  if (legacy.length > 0) {
+    saveBills(legacy)
+    try {
+      localStorage.removeItem(LEGACY_KEY)
+    } catch {
+      /* Nothing to do. */
+    }
+  }
+  return legacy
+}
+
+function read(key: string): Bill[] {
   try {
-    const raw = localStorage.getItem(KEY)
-    if (!raw) return null
+    const raw = localStorage.getItem(key)
+    if (!raw) return []
     const parsed = JSON.parse(raw) as unknown
-    return sanitize(parsed)
+    const list = Array.isArray(parsed) ? parsed : [parsed]
+    return list.flatMap((entry) => {
+      const bill = sanitize(entry)
+      return bill ? [bill] : []
+    })
   } catch {
-    return null
+    return []
   }
 }
 
-export function saveBill(bill: Bill): void {
+export function saveBills(bills: Bill[]): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify(bill))
+    const trimmed = [...bills]
+      .sort((a, b) => b.updatedAt - a.updatedAt)
+      .slice(0, MAX_BILLS)
+    localStorage.setItem(KEY, JSON.stringify(trimmed))
   } catch {
-    /* Private mode or a full quota; the bill just will not persist. */
+    /* Private mode or a full quota; the bills just will not persist. */
   }
 }
 
-export function clearBill(): void {
+export function clearBills(): void {
   try {
     localStorage.removeItem(KEY)
+    localStorage.removeItem(LEGACY_KEY)
   } catch {
     /* Nothing to do. */
   }
@@ -79,10 +109,16 @@ function sanitize(input: unknown): Bill | null {
       })
     : []
 
+  if (items.length === 0 && people.length === 0) return null
+
   const rawAdjustments = (raw.adjustments ?? {}) as Record<string, unknown>
+  const splitMode = str(raw.splitMode) as SplitMode
+  const createdAt = num(raw.createdAt, num(raw.updatedAt, Date.now()))
 
   return {
     ...base,
+    id: str(raw.id) || newId(),
+    merchant: str(raw.merchant),
     currency: currency in CURRENCIES ? currency : base.currency,
     items,
     people,
@@ -94,9 +130,12 @@ function sanitize(input: unknown): Bill | null {
       rounding: Math.round(num(rawAdjustments.rounding)),
       tipPercent: num(rawAdjustments.tipPercent),
     },
+    splitMode: splitMode === 'equal' || splitMode === 'items' ? splitMode : base.splitMode,
+    settled: raw.settled === true,
     parsedSubtotal: typeof raw.parsedSubtotal === 'number' ? raw.parsedSubtotal : null,
     parsedTotal: typeof raw.parsedTotal === 'number' ? raw.parsedTotal : null,
     rawText: str(raw.rawText),
-    updatedAt: num(raw.updatedAt, Date.now()),
+    createdAt,
+    updatedAt: num(raw.updatedAt, createdAt),
   }
 }
