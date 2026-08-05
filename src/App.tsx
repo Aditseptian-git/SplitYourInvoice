@@ -16,13 +16,9 @@ export default function App() {
   const [hydrated, setHydrated] = useState(false)
 
   useEffect(() => {
-    const saved = loadBills()
-    setBills(saved)
-    // Someone who has never scanned anything has nothing to come home to.
-    if (saved.length === 0) {
-      setTab('scan')
-      setView('scan')
-    }
+    // Home always has the worked example to show, so there is no empty landing
+    // to route around on a first run.
+    setBills(loadBills())
     setHydrated(true)
     // Start fetching the WASM core now so the first scan is not the slow one.
     preloadOcr()
@@ -110,7 +106,7 @@ export default function App() {
     <div className="mx-auto flex min-h-full max-w-lg flex-col">
       <div className="flex-1">
         {tab === 'home' ? (
-          <HomeScreen bills={bills} onOpen={openBill} onScan={() => switchTab('scan')} />
+          <HomeScreen bills={bills} onOpen={openBill} />
         ) : (
           <ScanScreen onScanned={handleScanned} onManualEntry={() => startBill({})} />
         )}

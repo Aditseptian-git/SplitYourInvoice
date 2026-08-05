@@ -1,4 +1,5 @@
 import { emptyAdjustments, emptyBill, newId, type Bill, type SplitMode } from '../types'
+import { createExampleBill, EXAMPLE_BILL_ID } from './exampleBill'
 import { CURRENCIES, type CurrencyCode } from './money'
 
 const KEY = 'scan-split:bills:v2'
@@ -14,7 +15,7 @@ const MAX_BILLS = 50
  */
 export function loadBills(): Bill[] {
   const stored = read(KEY)
-  if (stored.length > 0) return stored
+  if (stored.length > 0) return withExample(stored)
 
   // A bill saved by the previous version still deserves to show up once.
   const legacy = read(LEGACY_KEY)
@@ -26,7 +27,17 @@ export function loadBills(): Bill[] {
       /* Nothing to do. */
     }
   }
-  return legacy
+  return withExample(legacy)
+}
+
+/**
+ * The worked example is a permanent fixture: edits to it stick, but deleting it
+ * only clears it for the session and it is back on the next load. Appended, so
+ * it never outranks a bill the user actually made.
+ */
+function withExample(bills: Bill[]): Bill[] {
+  if (bills.some((bill) => bill.id === EXAMPLE_BILL_ID)) return bills
+  return [...bills, createExampleBill()]
 }
 
 function read(key: string): Bill[] {

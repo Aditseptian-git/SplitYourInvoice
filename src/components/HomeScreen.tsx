@@ -2,8 +2,8 @@ import type { Bill } from '../types'
 import { formatMoney } from '../lib/money'
 import { formatBillDate, greeting, merchantEmoji, merchantLabel } from '../lib/merchant'
 import { computeSplit } from '../lib/split'
-import { Avatar, Button, Card, EmojiBadge, SectionTitle } from './ui'
-import { ChevronRightIcon, ScanIcon } from './icons'
+import { Avatar, Card, EmojiBadge, SectionTitle } from './ui'
+import { ChevronRightIcon } from './icons'
 
 /** Beyond this the stack of faces stops and turns into a count. */
 const AVATARS_SHOWN = 3
@@ -11,10 +11,9 @@ const AVATARS_SHOWN = 3
 interface Props {
   bills: Bill[]
   onOpen: (id: string) => void
-  onScan: () => void
 }
 
-export function HomeScreen({ bills, onOpen, onScan }: Props) {
+export function HomeScreen({ bills, onOpen }: Props) {
   const active = bills.filter((bill) => !bill.settled)
   const recent = bills.filter((bill) => bill.settled)
 
@@ -28,22 +27,6 @@ export function HomeScreen({ bills, onOpen, onScan }: Props) {
       </header>
 
       <main className="flex-1 space-y-6 px-4">
-        {bills.length === 0 ? (
-          <Card className="flex flex-col items-center gap-3 py-10 text-center">
-            <EmojiBadge emoji="🧾" />
-            <div>
-              <p className="text-text text-sm font-medium">No bills yet</p>
-              <p className="text-text-muted mt-0.5 text-sm">
-                Scan a receipt and we will pull out the items for you.
-              </p>
-            </div>
-            <Button variant="primary" onClick={onScan}>
-              <ScanIcon className="size-4.5" />
-              Scan a receipt
-            </Button>
-          </Card>
-        ) : null}
-
         {active.length > 0 ? (
           <section>
             <SectionTitle>Active bills</SectionTitle>
