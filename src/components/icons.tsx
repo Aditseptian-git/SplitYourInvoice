@@ -101,6 +101,12 @@ export const CheckIcon = (p: SVGProps<SVGSVGElement>) => (
   </Glyph>
 )
 
+export const BoltIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="M13.5 3 5.5 13.5H11l-.5 7.5 8-10.5H13z" />
+  </Glyph>
+)
+
 export const ShareIcon = (p: SVGProps<SVGSVGElement>) => (
   <Glyph {...p}>
     <path d="M12 15.5V4m0 0L8 8m4-4 4 4" />
