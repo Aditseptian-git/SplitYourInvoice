@@ -73,7 +73,14 @@ export function SectionTitle({
   action?: ReactNode
 }) {
   return (
-    <div className="mb-2.5 flex items-center justify-between gap-3 px-0.5">
+    <div
+      className={cx(
+        'mb-2.5 flex items-center justify-between gap-3 px-0.5',
+        // The extra height exists to hold a thumb-sized control. A heading with
+        // nothing on its right has no reason to reserve the room.
+        action ? 'min-h-12 py-1' : '',
+      )}
+    >
       <h2 className="text-text text-[15px] font-semibold">{children}</h2>
       {action}
     </div>
@@ -148,7 +155,13 @@ export function Segmented<T extends string>({
   label: string
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="bg-surface-2 flex gap-1 rounded-full p-1">
+    <div
+      role="radiogroup"
+      aria-label={label}
+      // Sized to its labels rather than to the card: a two-option switch
+      // stretched across the full width reads as two buttons, not one control.
+      className="bg-surface-2 flex w-fit gap-1 rounded-full p-1"
+    >
       {options.map((option) => {
         const active = option.value === value
         return (
@@ -159,7 +172,7 @@ export function Segmented<T extends string>({
             aria-checked={active}
             onClick={() => onChange(option.value)}
             className={cx(
-              'min-h-10 flex-1 rounded-full px-3 text-[13px] font-medium transition-colors',
+              'min-h-10 rounded-full px-4 text-[13px] font-medium transition-colors',
               active ? 'bg-accent text-accent-fg' : 'text-text-muted hover:text-text',
             )}
           >
@@ -200,14 +213,26 @@ export function Avatar({
   )
 }
 
+const BADGE_SIZES = {
+  sm: 'size-9 text-base',
+  md: 'size-11 text-lg',
+  lg: 'size-14 text-2xl',
+} as const
+
 /** The emoji badge standing in for a merchant in a list. */
-export function EmojiBadge({ emoji, size = 'md' }: { emoji: string; size?: 'sm' | 'md' }) {
+export function EmojiBadge({
+  emoji,
+  size = 'md',
+}: {
+  emoji: string
+  size?: keyof typeof BADGE_SIZES
+}) {
   return (
     <span
       aria-hidden="true"
       className={cx(
         'bg-surface-2 flex shrink-0 items-center justify-center rounded-full',
-        size === 'sm' ? 'size-9 text-base' : 'size-11 text-lg',
+        BADGE_SIZES[size],
       )}
     >
       {emoji}
@@ -225,7 +250,8 @@ export function TextButton({
       type="button"
       {...rest}
       className={cx(
-        'text-text-muted hover:text-text inline-flex items-center gap-1 text-[13px] transition-colors',
+        'text-text-muted hover:text-text hover:bg-surface-2 inline-flex min-h-11 items-center gap-1.5',
+        'rounded-full px-2.5 text-[13px] transition-colors',
         className,
       )}
     >

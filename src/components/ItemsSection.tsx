@@ -81,7 +81,7 @@ export function ItemsSection({
     <Card className="space-y-3">
       <SectionTitle
         action={
-          <TextButton onClick={() => onEditingChange(!editing)}>
+          <TextButton className="-mr-2.5" onClick={() => onEditingChange(!editing)}>
             <PencilIcon className="size-3.5" />
             {editing ? 'Done editing' : 'Edit items'}
           </TextButton>

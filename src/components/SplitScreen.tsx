@@ -4,8 +4,8 @@ import type { CurrencyCode } from '../lib/money'
 import { formatMoney } from '../lib/money'
 import { computeSplit, type SplitResult } from '../lib/split'
 import { formatBillDate, merchantEmoji, merchantLabel } from '../lib/merchant'
-import { Button, Card, TextButton, TextInput } from './ui'
-import { ChevronLeftIcon, PencilIcon, ShareIcon, TrashIcon } from './icons'
+import { Button, Card, EmojiBadge, TextButton } from './ui'
+import { ChevronLeftIcon, ShareIcon, TrashIcon } from './icons'
 import { ItemsSection } from './ItemsSection'
 import { MembersSection } from './MembersSection'
 
@@ -45,7 +45,6 @@ const CAN_SHARE = typeof navigator !== 'undefined' && 'share' in navigator
 
 export function SplitScreen({ bill, onBack, onPatch, onDelete }: Props) {
   const [editingItems, setEditingItems] = useState(false)
-  const [editingMerchant, setEditingMerchant] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [copied, setCopied] = useState(false)
 
@@ -116,39 +115,27 @@ export function SplitScreen({ bill, onBack, onPatch, onDelete }: Props) {
           </Card>
         ) : null}
 
-        <Card className="text-center">
-          <span aria-hidden="true" className="text-2xl">
-            {merchantEmoji(bill.merchant)}
-          </span>
-          {editingMerchant ? (
-            <div className="mt-2 flex gap-2">
-              <TextInput
-                value={bill.merchant}
-                autoFocus
-                placeholder="Where was this?"
-                aria-label="Merchant name"
-                onChange={(e) => onPatch({ merchant: e.target.value })}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') setEditingMerchant(false)
-                }}
-              />
-              <Button variant="primary" className="shrink-0 px-4" onClick={() => setEditingMerchant(false)}>
-                Done
-              </Button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setEditingMerchant(true)}
-              className="mt-1 flex w-full items-center justify-center gap-1.5"
-            >
-              <span className="text-text text-lg font-semibold">{merchantLabel(bill.merchant)}</span>
-              <PencilIcon className="text-text-subtle size-3.5" />
-            </button>
-          )}
-          <p className="text-text-subtle mt-0.5 text-xs">
-            Scanned on {formatBillDate(bill.createdAt)}
-          </p>
+        <Card className="flex items-center gap-3.5">
+          <EmojiBadge emoji={merchantEmoji(bill.merchant)} size="lg" />
+          <div className="min-w-0 flex-1">
+            {/* Edited in place rather than behind a mode: the field is always
+                live, the tint on hover says so, and the app's focus ring takes
+                over from there. The negative margin keeps the text optically
+                flush with the date below despite the padding the tint needs. */}
+            <input
+              value={bill.merchant}
+              placeholder="Where was this?"
+              aria-label="Merchant name"
+              onChange={(e) => onPatch({ merchant: e.target.value })}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') e.currentTarget.blur()
+              }}
+              className="text-text placeholder:text-text-subtle hover:bg-surface-3 -mx-1.5 w-[calc(100%+0.75rem)] rounded-lg bg-transparent px-1.5 py-0.5 text-lg font-semibold transition-colors"
+            />
+            <p className="text-text-subtle mt-0.5 truncate text-xs">
+              Scanned on {formatBillDate(bill.createdAt)}
+            </p>
+          </div>
         </Card>
 
         <ItemsSection

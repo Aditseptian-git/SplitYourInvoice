@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { Bill, Person, ReceiptItem, SplitMode } from '../types'
 import { newId } from '../types'
 import { formatMoney } from '../lib/money'
@@ -34,6 +34,26 @@ export function MembersSection({
 
   const unassignedCount = items.filter((item) => item.assignedTo.length === 0).length
 
+  // Per Item adds a row of assignment chips to every line above this control,
+  // so switching modes changes the height of the page above it and slides the
+  // switch out from under the finger that just tapped it. Hold its position by
+  // taking up the difference in scroll before the browser paints.
+  const anchor = useRef<HTMLDivElement>(null)
+  const anchorTop = useRef<number | null>(null)
+
+  function changeMode(mode: SplitMode) {
+    anchorTop.current = anchor.current?.getBoundingClientRect().top ?? null
+    onSplitModeChange(mode)
+  }
+
+  useLayoutEffect(() => {
+    const before = anchorTop.current
+    anchorTop.current = null
+    if (before === null || !anchor.current) return
+    const drift = anchor.current.getBoundingClientRect().top - before
+    if (drift !== 0) window.scrollBy(0, drift)
+  }, [splitMode])
+
   function addPerson() {
     const name = draftName.trim()
     if (!name) return
@@ -53,7 +73,7 @@ export function MembersSection({
       <SectionTitle
         action={
           people.length > 0 ? (
-            <TextButton onClick={() => setEditing((v) => !v)}>
+            <TextButton className="-mr-2.5" onClick={() => setEditing((v) => !v)}>
               <PencilIcon className="size-3.5" />
               {editing ? 'Done' : 'Change members'}
             </TextButton>
@@ -116,12 +136,14 @@ export function MembersSection({
 
       {people.length > 0 ? (
         <>
-          <Segmented
-            label="How to split"
-            value={splitMode}
-            options={MODES}
-            onChange={onSplitModeChange}
-          />
+          <div ref={anchor}>
+            <Segmented
+              label="How to split"
+              value={splitMode}
+              options={MODES}
+              onChange={changeMode}
+            />
+          </div>
 
           <p className="text-text-subtle text-xs">
             {splitMode === 'equal'
